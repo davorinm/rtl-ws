@@ -32,6 +32,10 @@ static void signal_cb(const cmplx_dbl *signal, int len)
 
     timer_end(&time, &time_spent);
     timer_log("SPECTRUM", time_spent);
+    
+    rf_decimator_decimate(signal, len);
+
+    spectrum_process(signal, len);
 }
 
 void dsp_init()

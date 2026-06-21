@@ -139,8 +139,6 @@ double timer_avg(char *key) {
 
 void timer_log(char *key, double value)
 {
-    int i;
-
     if (strcmp(key, "GATHERING") == 0)
     {
         gathering_avg -= gathering_avg / N;

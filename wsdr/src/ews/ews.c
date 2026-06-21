@@ -145,16 +145,6 @@ static void send500(int clientSocket)
     send(clientSocket, response, strlen(response), 0);
 }
 
-static void send_ws(int clientSocket, char *data_buffer, int data_buffer_length)
-{
-    // Allocates memory for response buffer and copies response header and file contents to it
-    char *resBuffer = (char *)calloc(1, data_buffer_length);
-    memcpy(resBuffer, data_buffer, data_buffer_length);
-
-    send(clientSocket, resBuffer, data_buffer_length, 0);
-    free(resBuffer);
-}
-
 static void getFileURL(char *route, char *fileURL, size_t fileURL_len)
 {
     // if route has parameters, remove them
@@ -560,10 +550,6 @@ static void serveFile(char *path, int clientSocket)
     readFile(fileURL, clientSocket);
 }
 
-static void parseHeaders(void)
-{
-}
-
 static char *headerValue(ews_http_request *request, char *key)
 {
     for (int i = 0; i < request->headers_count; i++)
@@ -753,14 +739,14 @@ static void *ws_handle_client(void *arg)
                 }
 
                 // Check if client wants to keep connection alive
-                // keep_alive = should_keep_alive(request);
-                // printf("Keep-Alive: %s\n", keep_alive ? "enabled" : "disabled");
+                keep_alive = should_keep_alive(request);
+                printf("Keep-Alive: %s\n", keep_alive ? "enabled" : "disabled");
             }
             else
             {
                 INFO("Client serveFile\n");
                 serveFile(request->path, connection->clientSocket);
-                // keep_alive = should_keep_alive(request);
+                keep_alive = should_keep_alive(request);
             }
 
             free(request->headers);
