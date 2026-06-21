@@ -15,8 +15,6 @@ struct per_session_data__rtl_ws {
 
 void web_init();
 
-void web_poll();
-
 void web_close();
 
 #endif

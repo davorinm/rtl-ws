@@ -10,7 +10,6 @@
 
 #include "sensor.h"
 #include "../tools/helpers.h"
-#include "../tools/timer.h"
 #include "../dsp/dsp.h"
 
 typedef struct rtl_dev
@@ -40,6 +39,7 @@ static void signal_source_callback_notifier()
 {
     if (callback_function == NULL)
     {
+        DEBUG("callback_function not set\n");
         return;
     }
 
@@ -77,16 +77,11 @@ static void *worker(void *user)
 {
     UNUSED(user);
 
-    struct timespec time;
-    double time_spent;
-
     int status = 0;
     DEBUG("Reading signal from sensor\n");
 
     while (running)
     {
-        timer_start(&time);
-
         status = sensor_loop();
         if (status < 0)
         {
@@ -94,15 +89,7 @@ static void *worker(void *user)
             continue;
         }
 
-        timer_end(&time, &time_spent);
-        timer_log("GATHERING", time_spent);
-
-        timer_start(&time);
-
         signal_source_callback_notifier();
-
-        timer_end(&time, &time_spent);
-        timer_log("PROCESSING", time_spent);
 
         usleep(100);
     }

@@ -8,7 +8,6 @@
 #include "tools/helpers.h"
 #include "web/web_handler.h"
 #include "sensor/sensor.h"
-#include "tools/timer.h"
 #include "dsp/spectrum.h"
 
 static volatile int force_exit = 0;
@@ -24,11 +23,6 @@ int main(int argc, char **argv)
 {
     UNUSED(argc);
     UNUSED(argv);
-
-    // Timing test
-    time_test_1();
-    time_test_2();
-    time_test_3();
 
     // Signal for Ctrl+C
     signal(SIGINT, sighandler);
@@ -47,7 +41,8 @@ int main(int argc, char **argv)
     // Loop
     while (!force_exit)
     {
-        web_poll();
+        // Delay in ms if nothing to do
+        usleep(50 * 100);
     }
 
     INFO("Closing sensor\n");
