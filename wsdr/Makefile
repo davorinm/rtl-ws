@@ -13,11 +13,8 @@ CFLAGS=-I/usr/include
 # Platform
 PLUTO=0
 
-# Embedding files
-EMBED_FILES=1
-
 # Souces
-MAIN_CSOURCEFILES=src/main.c src/mongoose/mongoose.c src/web/web_handler.c
+MAIN_CSOURCEFILES=src/main.c src/web/web_handler.c src/ews/ews.c src/ews/helpers/base64.c src/ews/helpers/sha1.c src/ews/helpers/utf8.c
 DSP_CSOURCEFILES=src/dsp/spectrum.c src/dsp/rf_decimator.c src/dsp/resample.c src/dsp/dsp.c src/dsp/rf_cic_decimate.c src/dsp/audio.c src/dsp/demodulator.c
 TOOLS_CSOURCEFILES=src/tools/helpers.c src/tools/list.c src/tools/timer.c
 PLUTO_CSOURCEFILES=src/sensor/sensor_pluto_helpers.c src/sensor/sensor_pluto.c
@@ -30,12 +27,6 @@ PERF_LIBS += -liio
 else
 CSOURCEFILES += $(RTLSDR_CSOURCEFILES)
 PERF_LIBS += -lrtlsdr
-endif
-
-ifeq ($(EMBED_FILES),1)
-FILES_TO_EMBED ?= $(wildcard resources/*)
-PERF_OPTS += -DMG_ENABLE_PACKED_FS=1
-CSOURCEFILES += src/mongoose/packed_fs.c
 endif
 
 COBJFILES=$(subst .c,.o,$(subst $(SRCDIR),$(BUILDDIR),$(CSOURCEFILES)))
@@ -70,11 +61,6 @@ $(PROGRAM): $(COBJFILES)
 $(BUILDDIR)/%.o: $(SRCDIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(PERF_OPTS) $(PPDEFS) -c -B $(SRCDIR) $< -o $@
-
-pack_fs: $(FILES_TO_EMBED)
-	gcc pack/pack.c -o pack/pack
-	@pack/pack $(FILES_TO_EMBED) > src/mongoose/packed_fs.c
-	$(DELETE) pack/pack
 
 #=====================================================
 

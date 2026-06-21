@@ -73,25 +73,24 @@ void fm_demodulator(const cmplx_dbl *signal, float *demod_buffer, int len, float
 
 static double polar_discriminant(const cmplx_dbl *a, const cmplx_dbl *b)
 {
-    cmplx_dbl c = *a * *b;
-    double angle = atan2(imag_cmplx_s32(c), real_cmplx_s32(c));
-    return angle / 3.14159 * (1 << 14);
+    cmplx_dbl c = (*a) * conj(*b);
+    return atan2(cimag(c), creal(c));
 }
 
 void fm_demod(cmplx_dbl *lp, int lp_len, float *r, int *r_len, cmplx_dbl *pre)
 {
     int i;
     double pcm;
-    pcm = 
-    r[0] = polar_discriminant(lp, pre);
+    pcm = polar_discriminant(lp, pre);
+    r[0] = pcm;
 
-    for (i = 1; i < (lp_len - 1); i++)
+    for (i = 1; i < lp_len; i++)
     {
         pcm = polar_discriminant(lp + i, lp + i - 1);
         r[i] = (int16_t)pcm;
     }
-    
-    pre = lp + lp_len - 1;
+
+    *pre = lp[lp_len - 1];
     *r_len = lp_len;
 }
 

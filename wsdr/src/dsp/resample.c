@@ -13,13 +13,13 @@ void halfband_decimate(const float *input, float *output, int output_len, float 
     {
 
         idx = 2 * n - HALF_BAND_N / 2;
-        output[n] = half_band_kernel[HALF_BAND_N / 2] * (idx >= 0 ? input[idx] : delay[(HALF_BAND_N - 1) + idx]);
+        output[n] = half_band_kernel[HALF_BAND_N / 2] * (idx >= 0 ? input[idx] : delay[HALF_BAND_N + idx]);
 
         /* all odd samples in half band kernel are zeroes except the middle one */
         for (k = 0; k < HALF_BAND_N; k += 2)
         {
             idx = 2 * n - k;
-            output[n] += half_band_kernel[k] * (idx >= 0 ? input[idx] : delay[(HALF_BAND_N - 1) + idx]);
+            output[n] += half_band_kernel[k] * (idx >= 0 ? input[idx] : delay[HALF_BAND_N + idx]);
         }
     }
     memcpy(delay, &(input[2 * output_len - (HALF_BAND_N - 1)]), (HALF_BAND_N - 1) * sizeof(float));

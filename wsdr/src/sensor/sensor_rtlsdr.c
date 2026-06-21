@@ -28,6 +28,7 @@ static rtl_dev_t *dev = NULL;
 
 static uint8_t *buf = NULL;
 static cmplx_dbl *samples_output;
+static int last_complex_samples;
 
 // Thread
 static pthread_t worker_thread;
@@ -40,10 +41,11 @@ static void signal_source_callback_notifier()
 {
     if (callback_function == NULL)
     {
+        DEBUG("callback_function not set\n");
         return;
     }
 
-    callback_function(samples_output, dev->samples);
+    callback_function(samples_output, last_complex_samples);
 }
 
 static int sensor_loop()
@@ -56,7 +58,7 @@ static int sensor_loop()
     if (retval < 0)
     {
         DEBUG("Samples read failed: %d\n", retval);
-        return 0;
+        return -1;
     }
 
     // convert buffer from IQ to complex
@@ -64,11 +66,12 @@ static int sensor_loop()
     int n;
     for (i = 0, n = 0; i < samples_read; i += 2, n++)
     {
-        const int8_t real = (int8_t)buf[i]; // Real (I)
-        const int8_t imag = (int8_t)buf[i + 1]; // Imag (Q)
+        float real = ((float)buf[i] - 127.5f) / 128.0f;
+        float imag = ((float)buf[i + 1] - 127.5f) / 128.0f;
 
-        samples_output[n] = (real + I * imag) / 128;
+        samples_output[n] = real + I * imag;
     }
+    last_complex_samples = samples_read / 2;
 
     return 0;
 }

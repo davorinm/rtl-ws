@@ -52,6 +52,9 @@
 	            "name": "clean",
 	            "makeArgs": []
 	        }
-	    ]
+		],
+		"chat.tools.terminal.autoApprove": {
+			"make": true
+		}
 	}
 }

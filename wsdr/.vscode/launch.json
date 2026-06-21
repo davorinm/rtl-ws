@@ -1,0 +1,39 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "(lldb) Launch",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/wsdr",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "preLaunchTask": "build",
+            "sourceLanguages": [
+                "c"
+            ],
+            "sourceMap": [
+                {
+                    "editorPath": "${workspaceFolder}/src",
+                    "useForBreakpoints": true
+                }
+            ],
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "settings set target.process.follow-fork-mode child",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set source search path",
+                    "text": "settings set target.source-map ${workspaceFolder}/src ${workspaceFolder}/src",
+                    "ignoreFailures": true
+                }
+            ]
+        }
+    ]
+}

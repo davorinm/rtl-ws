@@ -24,7 +24,7 @@ static pthread_mutex_t spectrum_mutex;
 static double *power_spectrum;
 static int new_spectrum_available = 0;
 
-#define N 100
+#define N 20
 
 void spectrum_init(unsigned int sensor_count)
 {
@@ -44,9 +44,14 @@ void spectrum_process(const cmplx_dbl *signal, unsigned int len)
     unsigned int i = 0;
     unsigned int buffer_size_squared = sensor_samples * sensor_samples;
 
+    if (len < sensor_samples)
+    {
+        return;
+    }
+
     pthread_mutex_lock(&spectrum_mutex);
 
-    memcpy(input, signal, sensor_samples);
+    memcpy(input, signal, sensor_samples * sizeof(*signal));
 
     fftw_execute(plan_forward);
 
@@ -60,14 +65,7 @@ void spectrum_process(const cmplx_dbl *signal, unsigned int len)
         power_spectrum[j] += value / N;
 
         // Shift
-        if (j > sensor_samples)
-        {
-            j = 0;
-        }
-        else
-        {
-            j++;
-        }
+        j = (j + 1) % sensor_samples;
     }
 
     new_spectrum_available = 1;
